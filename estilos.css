@@ -535,10 +535,13 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 .js [data-reveal=visible]{opacity:1;translate:0}
 }
 .hero-rail {
-  width: min(100% - 2.5rem, 58em);
+  --compact-width: 26.25em;
+  --compact-scale: .905;
+  width: min(100% - 2.5rem, 2 * var(--compact-width) * var(--compact-scale));
   margin-inline: auto;
 }
 .project-stack {
+  --featured-radius: 1em;
   --timer-gap: .65em;
   --featured-height: clamp(8em, min(26svh, 21vw), 15em);
   height: calc(var(--featured-height) + var(--timer-gap) + 8.625em);
@@ -549,16 +552,17 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
   inset: 0 0 auto;
   height: var(--featured-height);
 }
+.deck-window.featured { border-radius: var(--featured-radius); }
 .deck-window.compact {
   inset: calc(var(--featured-height) + var(--timer-gap)) 0 0;
   height: auto;
-  width: min(100%, 26.25em);
+  width: min(100%, var(--compact-width));
   margin-inline: auto;
   pointer-events: none;
 }
 .stack-card { transform-origin: 50% 0; }
 .deck-window.featured .stack-card > a {
-  border-radius: 0;
+  border-radius: var(--featured-radius);
   height: var(--featured-height);
   display: grid;
   grid-template-columns: 55% minmax(0,1fr);
@@ -762,12 +766,12 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 
 .project-time {
   position: absolute;
-  top: calc(var(--featured-height) + var(--timer-gap) / 2 - 1px);
-  inset-inline: 0;
+  top: calc(var(--featured-height) - 2px);
+  inset-inline: var(--featured-radius);
+  z-index: 1;
   pointer-events: none;
   height: 2px;
   overflow: hidden;
-  border-radius: 2px;
   background: transparent;
 }
 .project-time::before {
