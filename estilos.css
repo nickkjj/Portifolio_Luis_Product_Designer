@@ -630,3 +630,32 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
   font-size: .8125rem;
 }
 .drag-hint span { font-size: 1.25em; }
+
+[data-intro] {
+  min-height: calc(100svh - 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(1rem, 4svh, 4rem);
+}
+#hero-titulo { font-size: min(var(--text-display), max(2rem, 9svh)); }
+[data-intro] h1 + div { margin-top: min(2rem, 4svh); }
+.hero-stack {
+  margin-top: min(4rem, 6svh);
+  font-size: clamp(.8125rem, 2.35svh, 1.2rem);
+}
+@media (max-width: 40rem) {
+  .hero-stack { font-size: clamp(.75rem, 3.7vw, 1rem); }
+}
+@media (max-height: 40rem) {
+  [data-intro] { padding-block: .75rem; }
+  [data-intro] h1 + div, .hero-stack, .hero-stack .drag-hint { margin-top: .75rem; }
+  #hero-titulo { font-size: clamp(1.75rem, 8svh, 2.25rem); }
+  .hero-stack { font-size: .75rem; }
+}
+@media (max-height: 26rem) and (orientation: landscape) {
+  #hero-titulo { font-size: 1.5rem; }
+  .hero-stack { font-size: .6875rem; }
+  [data-intro] h1 + div, .hero-stack, .hero-stack .drag-hint { margin-top: .4rem; }
+  [data-intro] { padding-block: .25rem; }
+}
