@@ -535,14 +535,6 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 .stack-card[data-slot="0"]{z-index:3}
 .stack-card[data-slot="1"]{z-index:2;opacity:.5;translate:0 calc(100% + .1875em);scale:.905}
 .stack-card[data-slot="2"]{z-index:1;opacity:.25;translate:0 calc(200% + .125em);scale:.81}
-@media (prefers-reduced-motion:no-preference){.stack-card{transition:translate .6s var(--ease-spring), scale .6s var(--ease-spring), opacity .4s ease}
-.stack-card[data-recycling]{animation:stack-recycle .7s var(--ease-spring) both}
-}
-@keyframes stack-recycle{0%{opacity:1;translate:0;scale:1}
-35%{opacity:0;translate:0 -40%;scale:1}
-36%{opacity:0;translate:0 calc(200% + 2.5em);scale:.81}
-to{opacity:.25;translate:0 calc(200% + .125em);scale:.81}
-}
 .collapsible{grid-template-rows:1fr;display:grid}
 .collapsible-inner{min-height:0;overflow:hidden}
 .js .collapsible[data-open=false]{grid-template-rows:0fr}
@@ -609,6 +601,3 @@ to{opacity:.25;translate:0 calc(200% + .125em);scale:.81}
   user-select: none;
 }
 .logo-loop[data-dragging], [data-dragging] > .stack-card > a { cursor: grabbing; }
-@media (prefers-reduced-motion:no-preference) {
-  .stack-card[data-recycling="backward"] { animation-direction: reverse; }
-}

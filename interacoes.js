@@ -110,7 +110,7 @@ function enableDrag(container, moveDrag, finishDrag) {
     pointer = null
     if (!container.hasAttribute('data-dragging')) return
     delete container.dataset.dragging
-    finishDrag()
+    finishDrag(event.type === "pointerup")
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     container.addEventListener(type, release)
@@ -124,13 +124,10 @@ function enableDrag(container, moveDrag, finishDrag) {
   }, true)
 }
 
-function rotateDeck(direction) {
-  for (const card of stack) {
-    const next = (+card.dataset.slot + stack.length - direction) % stack.length
-    if ((direction === 1 && next === stack.length-1) || (direction === -1 && next === 0)) {
-      card.dataset.recycling = direction === 1 ? 'forward' : 'backward'
-      setTimeout(() => delete card.dataset.recycling, 710)
-    }
+function selectProject(index) {
+  for (const [i,card] of stack.entries()) {
+    const next = ((i - index) % stack.length + stack.length) % stack.length
+    if (+card.dataset.slot === next) continue
     card.dataset.slot = String(next)
     const anchor = one('a',card)
     anchor.classList.toggle('pointer-events-none',next !== 0)
@@ -145,35 +142,81 @@ function rotateDeck(direction) {
   }
 }
 
-// A distância ao ponto inicial controla a velocidade enquanto o ponteiro está pressionado.
-function speedControl(element, changeSpeed) {
-  enableDrag(element, (dx, dy) => {
-    const distance = element === deck && Math.abs(dy) > Math.abs(dx) ? dy : dx
-    const range = Math.min(160, element.clientWidth * .4)
-    changeSpeed(-Math.sign(distance) * Math.min(1, Math.max(0, Math.abs(distance)-6) / range))
-  }, () => changeSpeed(null))
+const automaticInterval = 4200
+const pixelsPerProject = 90
+let nextChange = performance.now() + automaticInterval
+let gestureAxis = null
+let origin = 0
+let position = 0
+let glide = null
+let lastMove = 0
+let releaseSpeed = 0
+
+// A frente sobe e desaparece antes de voltar ao fundo da pilha.
+function drawDeck(value) {
+  position = value
+  selectProject(Math.round(value))
+  for (const [i, card] of stack.entries()) {
+    let level = ((i - value) % stack.length + stack.length) % stack.length
+    if (level > 2.5) level -= stack.length
+    const depth = Math.min(2, Math.max(0, level))
+    const fade = Math.min(1, (level + .5) * 2, (2.5 - level) * 2)
+    const y = level < 0 ? level * 90 : depth * 100 + Math.max(0, level-2)*55
+    card.style.translate = '0 calc(' + y + '% + ' + depth * .15 + 'em)'
+    card.style.scale = 1 - depth * .095
+    card.style.opacity = fade * Math.pow(.5, depth)
+    card.style.zIndex = stack.length - Math.floor(level)
+  }
 }
 
-const automaticInterval = 4200
-let deckSpeed = null
-let nextChange = performance.now() + automaticInterval
-let transitionEnd = 0
-speedControl(deck, speed => {
-  if (speed === null) nextChange = performance.now() + automaticInterval
-  else if (deckSpeed === null) nextChange = transitionEnd
-  deckSpeed = speed
+function coastTo(target, duration) {
+  glide = {from:position, target, start:performance.now(), duration}
+}
+
+enableDrag(deck, (dx, dy) => {
+  const now = performance.now()
+  if (!gestureAxis) {
+    gestureAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
+    origin = position
+    glide = null
+    releaseSpeed = 0
+  }
+  const distance = gestureAxis === 'x' ? dx : dy
+  const value = origin - distance / pixelsPerProject
+  const elapsed = now - lastMove
+  if (elapsed > 0) {
+    const speed = (value - position) * 1000 / elapsed
+    releaseSpeed = elapsed > 100 ? 0 : .6 * speed + .4 * releaseSpeed
+  }
+  lastMove = now
+  drawDeck(reduced.matches ? Math.round(value) : value)
+}, completed => {
+  gestureAxis = null
+  const now = performance.now()
+  const speed = completed && !reduced.matches ? releaseSpeed * Math.max(0, 1-(now-lastMove)/120) : 0
+  const momentum = Math.max(-2, Math.min(2, speed * .16))
+  const target = Math.round(position + momentum)
+  const duration = Math.min(850, 245 + Math.abs(target-position) * 250)
+  coastTo(target, duration)
+  nextChange = now + duration + automaticInterval
 })
 
 function updateDeck(time) {
-  if (time < nextChange || document.hidden || one('dialog[open]') || !deck.offsetWidth) return
-  const automatic = deckSpeed === null
-  if (automatic && (reduced.matches || deck.matches(':focus-within'))) return
-  if (!automatic && !deckSpeed) return
-  rotateDeck(deckSpeed < 0 ? -1 : 1)
-  transitionEnd = time + 735
-  nextChange = time + automaticInterval / (1 + 4.5 * Math.abs(deckSpeed))
+  if (gestureAxis || document.hidden || !deck.offsetWidth) return
+  if (glide) {
+    const {from,target,start,duration} = glide
+    const progress = reduced.matches ? 1 : Math.min(1, Math.max(0,(time-start)/duration))
+    // A velocidade é máxima na largada e chega a zero no encaixe.
+    drawDeck(from + (target-from) * (1-(1-progress)**3))
+    if (progress === 1) glide = null
+    return
+  }
+  if (time < nextChange || reduced.matches || deck.matches(':focus-within') || one('dialog[open]')) return
+  coastTo(position + 1, 740)
+  nextChange = time + automaticInterval
 }
 
+// A faixa de clientes mantém o controle contínuo de velocidade.
 const strip = one('.logo-loop')
 const track = strip.firstElementChild
 let offset = 0, lastTime = 0, width = 0
@@ -193,7 +236,10 @@ function positionTrack(value) {
 }
 let stripSpeed = null
 let velocity = 0
-speedControl(strip, speed => { stripSpeed = speed })
+enableDrag(strip, dx => {
+  const range = Math.min(160, strip.clientWidth * .4)
+  stripSpeed = -Math.sign(dx) * Math.min(1, Math.max(0, Math.abs(dx)-6) / range)
+}, () => { stripSpeed = null })
 function frame(time) {
   const dt = Math.min((time-lastTime)/1000,0.05)
   lastTime = time
