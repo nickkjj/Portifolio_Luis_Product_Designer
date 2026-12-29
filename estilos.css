@@ -603,3 +603,30 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 .logo-loop[data-dragging], [data-dragging] > .stack-card > a { cursor: grabbing; }
 
 .stack-card[hidden] { display: none; }
+
+.project-glow {
+  position: absolute;
+  pointer-events: none;
+  inset: -15% 0 -10%;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse closest-side, black 25%, transparent 100%);
+  opacity: .42;
+}
+.project-glow img {
+  position: absolute;
+  inset: 25% 30%;
+  width: 40%;
+  height: 50%;
+  object-fit: cover;
+  filter: blur(clamp(40px, 6vw, 98px)) saturate(1.8) brightness(1.6);
+  opacity: 0;
+}
+.drag-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: 1.25em;
+  font-size: .8125rem;
+}
+.drag-hint span { font-size: 1.25em; }

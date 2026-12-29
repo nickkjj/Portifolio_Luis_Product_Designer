@@ -190,6 +190,25 @@ function selectProject(index) {
   }
 }
 
+const glow = one('.project-glow')
+const lights = stack.map(card => {
+  const image = new Image()
+  image.alt = ''
+  image.src = one('img', card).src
+  glow.append(image)
+  return image
+})
+
+function blendCovers(value) {
+  const current = Math.floor(value)
+  const fraction = value - current
+  const first = ((current % lights.length) + lights.length) % lights.length
+  const second = (first + 1) % lights.length
+  lights.forEach((light, index) => {
+    light.style.opacity = index === first ? 1 - fraction : index === second ? fraction : 0
+  })
+}
+
 const automaticInterval = 4200
 const pixelsPerProject = 90
 let nextChange = performance.now() + automaticInterval
@@ -204,6 +223,7 @@ let releaseSpeed = 0
 // A frente sobe e desaparece antes de voltar ao fundo da pilha.
 function drawDeck(value) {
   position = value
+  blendCovers(value)
   selectProject(Math.round(value))
   for (const [i, card] of stack.entries()) {
     let level = ((i - value) % stack.length + stack.length) % stack.length
