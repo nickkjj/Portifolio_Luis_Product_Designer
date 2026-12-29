@@ -70,9 +70,57 @@ toggle.onclick = () => {
   panel.inert = !open
 }
 
-// Rotação dos três destaques. O topo é o único card interativo.
+// Reaproveita os três destaques com vídeo e os links da vitrine.
 const stack = all('.stack-card')
 const deck = stack[0].parentElement
+const figma = one('a',stack[1]).lastElementChild
+
+function addProject(link, title, category, image, label) {
+  const card = document.createElement('div')
+  card.className = stack[0].className
+  card.dataset.slot = String(stack.length)
+  const anchor = one('a',stack[0]).cloneNode(true)
+  anchor.href = link.href
+  anchor.setAttribute('aria-label', label + ': ' + title)
+  anchor.removeAttribute('aria-haspopup')
+  if (!link.target) {
+    anchor.removeAttribute('target')
+    anchor.removeAttribute('rel')
+  }
+  if (link.hasAttribute('aria-haspopup')) {
+    anchor.addEventListener('click', event => {
+      if (!normalClick(event)) return
+      event.preventDefault()
+      link.click()
+    })
+  }
+  one('img',anchor).src = image
+  const [name, caption] = anchor.children[1].children
+  name.textContent = title
+  caption.textContent = category
+  const action = figma.cloneNode(false)
+  action.textContent = label
+  anchor.lastElementChild.replaceWith(action)
+  anchor.tabIndex = -1
+  anchor.setAttribute('aria-hidden','true')
+  anchor.classList.add('pointer-events-none')
+  card.append(anchor)
+  deck.append(card)
+  stack.push(card)
+}
+
+const feature = one('.ccxp-feature')
+addProject(feature, feature.getAttribute('aria-label').replace('Abrir estudo de caso ', ''),
+  'Webapp', one('img',feature).src, 'Ver case')
+for (const article of all('#projetos article')) {
+  const link = one('a',article)
+  if (stack.some(card => one('a',card).href === link.href)) continue
+  const title = one('h3,h4',article)
+  const duration = link.textContent.match(/\d+:\d+/)
+  const category = title.nextElementSibling.textContent
+  addProject(link, title.textContent, duration ? category + ' · ' + duration[0] : category,
+    one('img',link).src, duration ? 'Assistir' : 'Ver no Figma')
+}
 const prompts = stack.map(card => one('a',card).lastElementChild.cloneNode(true))
 // O toque vertical continua reservado à rolagem da página.
 function enableDrag(container, moveDrag, finishDrag) {
@@ -138,7 +186,7 @@ function selectProject(index) {
       anchor.removeAttribute('tabindex')
       anchor.removeAttribute('aria-hidden')
     }
-    anchor.lastElementChild.replaceWith(prompts[next].cloneNode(true))
+    anchor.lastElementChild.replaceWith((next ? figma : prompts[i]).cloneNode(true))
   }
 }
 
@@ -148,6 +196,7 @@ let nextChange = performance.now() + automaticInterval
 let gestureAxis = null
 let origin = 0
 let position = 0
+drawDeck(0)
 let glide = null
 let lastMove = 0
 let releaseSpeed = 0
@@ -158,7 +207,9 @@ function drawDeck(value) {
   selectProject(Math.round(value))
   for (const [i, card] of stack.entries()) {
     let level = ((i - value) % stack.length + stack.length) % stack.length
-    if (level > 2.5) level -= stack.length
+    if (level > stack.length - .5) level -= stack.length
+    card.hidden = level >= 2.5
+    if (card.hidden) continue
     const depth = Math.min(2, Math.max(0, level))
     const fade = Math.min(1, (level + .5) * 2, (2.5 - level) * 2)
     const y = level < 0 ? level * 90 : depth * 100 + Math.max(0, level-2)*55

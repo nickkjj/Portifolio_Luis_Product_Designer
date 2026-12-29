@@ -601,3 +601,5 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
   user-select: none;
 }
 .logo-loop[data-dragging], [data-dragging] > .stack-card > a { cursor: grabbing; }
+
+.stack-card[hidden] { display: none; }
