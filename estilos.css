@@ -662,3 +662,30 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
   [data-intro] h1 + div, .hero-stack, .hero-stack .drag-hint { margin-top: .4rem; }
   [data-intro] { padding-block: .25rem; }
 }
+
+.project-dots {
+  position: absolute;
+  left: calc(100% + 1em);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: .5em;
+  pointer-events: none;
+}
+.project-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-fg);
+  opacity: .22;
+}
+.project-dots .current { opacity: .9; scale: 1.35; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-dots span { transition: opacity .18s ease, scale .18s ease; }
+}
+
+[data-interacting] + .drag-hint { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .drag-hint { transition: opacity .25s ease; }
+  [data-interacting] + .drag-hint { transition-duration: 0s; }
+}
