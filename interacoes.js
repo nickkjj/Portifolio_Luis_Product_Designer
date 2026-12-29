@@ -381,6 +381,7 @@ requestAnimationFrame(frame)
 function start(video) {
   for (const other of all('video')) if (other !== video && !other.paused) other.pause()
   video.nextElementSibling.hidden = true
+  if (!video.hasAttribute('src')) video.src = video.dataset.src
   video.controls = true
   video.focus({preventScroll:true})
   video.play().catch(() => { /* O usuário ainda pode usar os controles nativos. */ })
@@ -388,6 +389,7 @@ function start(video) {
 function reset(video) {
   video.pause()
   video.controls = false
+  video.removeAttribute('src')
   video.load()
   video.nextElementSibling.hidden = false
 }
@@ -427,7 +429,7 @@ for (const trigger of all('a[aria-haspopup="dialog"]')) {
 
 const reel = one('#showreel video')
 const cover = reel.nextElementSibling
-const original = [reel.getAttribute('src'),reel.getAttribute('aria-label')]
+const original = [reel.dataset.src,reel.getAttribute('aria-label')]
 const clips = all('#showreel li a')
 const info = document.createElement('div')
 info.className = 'mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-caption'
@@ -443,7 +445,7 @@ function selectClip(selected) {
   reel.pause()
   if (!selected) {
     info.remove()
-    reel.setAttribute('src',original[0])
+    reel.dataset.src = original[0]
     reel.setAttribute('aria-label',original[1])
     reset(reel)
     cover.focus({preventScroll:true})
@@ -452,7 +454,8 @@ function selectClip(selected) {
   const name = one('.text-sm',selected).textContent
   one('span',info).textContent = name
   reel.parentElement.after(info)
-  reel.src = selected.getAttribute('href')
+  reel.dataset.src = selected.getAttribute('href')
+  reel.src = reel.dataset.src
   reel.setAttribute('aria-label',name)
   start(reel)
   const bounds = reel.getBoundingClientRect()
