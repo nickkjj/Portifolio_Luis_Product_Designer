@@ -36,11 +36,13 @@ all('a, button',menu).forEach(el => el.addEventListener('click', () => menu.clos
 matchMedia('(min-width:64rem)').addEventListener('change', e => {
   if (e.matches && menu.open) menu.close()
 })
+const siteHeader = one('header.sticky')
 const items = all('header li a')
 const sections = all('main section[id]')
 let current
 function updateNavigation() {
-  const offset = one('header').offsetHeight + innerHeight * 0.24
+  siteHeader.classList.toggle('scrolled', scrollY > 0)
+  const offset = siteHeader.offsetHeight + innerHeight * 0.24
   let id = ''
   for (const section of sections) if (section.getBoundingClientRect().top <= offset) id = section.id
   if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) id = 'contato'
@@ -172,11 +174,8 @@ function enableDrag(container, moveDrag, finishDrag) {
   }, true)
 }
 
-const pagination = document.createElement('div')
-pagination.className = 'project-dots'
-pagination.setAttribute('aria-hidden', 'true')
+const pagination = one('.project-dots', deck.parentElement)
 const dots = stack.map(() => pagination.appendChild(document.createElement('span')))
-deck.append(pagination)
 
 function selectProject(index) {
   for (const [i,card] of stack.entries()) {
@@ -218,7 +217,10 @@ function blendCovers(value) {
 
 const automaticInterval = 4200
 const pixelsPerProject = 90
-let nextChange = performance.now() + automaticInterval
+const timerLine = one('.project-time', deck.parentElement)
+let visibleTime = 0
+let previousFrame = 0
+document.addEventListener('visibilitychange', () => { previousFrame = 0 })
 let gestureAxis = null
 let origin = 0
 let position = 0
@@ -255,6 +257,7 @@ enableDrag(deck, (dx, dy) => {
   const now = performance.now()
   if (!gestureAxis) {
     deck.dataset.interacting = ''
+    timerLine.style.setProperty('--progress', 0)
     gestureAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
     origin = position
     glide = null
@@ -277,25 +280,31 @@ enableDrag(deck, (dx, dy) => {
   const target = Math.round(position + momentum)
   const duration = Math.min(850, 245 + Math.abs(target-position) * 250)
   coastTo(target, duration)
-  nextChange = now + duration + automaticInterval
 })
 
 function updateDeck(time) {
+  const elapsed = previousFrame ? time - previousFrame : 0
+  previousFrame = time
   if (gestureAxis || document.hidden || !deck.offsetWidth) return
   if (glide) {
     const {from,target,start,duration} = glide
     const progress = reduced.matches ? 1 : Math.min(1, Math.max(0,(time-start)/duration))
     // A velocidade é máxima na largada e chega a zero no encaixe.
+    if (visibleTime === automaticInterval) timerLine.style.opacity = 1 - progress
     drawDeck(from + (target-from) * (1-(1-progress)**3))
     if (progress === 1) {
       glide = null
+      visibleTime = 0
+      timerLine.style.setProperty('--progress', 0)
+      timerLine.style.removeProperty('opacity')
       delete deck.dataset.interacting
     }
     return
   }
-  if (time < nextChange || reduced.matches || deck.matches(':focus-within') || one('dialog[open]')) return
-  coastTo(position + 1, 740)
-  nextChange = time + automaticInterval
+  if (reduced.matches || deck.matches(':focus-within') || one('dialog[open]')) return
+  visibleTime = Math.min(automaticInterval, visibleTime + elapsed)
+  timerLine.style.setProperty('--progress', visibleTime / automaticInterval)
+  if (visibleTime === automaticInterval) coastTo(position + 1, 740)
 }
 
 // A faixa de clientes mantém o controle contínuo de velocidade.

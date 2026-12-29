@@ -652,24 +652,30 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 }
 @media (max-height: 40rem) {
   [data-intro] { padding-block: .75rem; }
-  [data-intro] h1 + div, .hero-stack, .hero-stack .drag-hint { margin-top: .75rem; }
+  [data-intro] h1 + div, .hero-stack, .hero-stack .project-guide { margin-top: .75rem; }
   #hero-titulo { font-size: clamp(1.75rem, 8svh, 2.25rem); }
   .hero-stack { font-size: .75rem; }
 }
 @media (max-height: 26rem) and (orientation: landscape) {
   #hero-titulo { font-size: 1.5rem; }
   .hero-stack { font-size: .6875rem; }
-  [data-intro] h1 + div, .hero-stack, .hero-stack .drag-hint { margin-top: .4rem; }
+  [data-intro] h1 + div, .hero-stack, .hero-stack .project-guide { margin-top: .4rem; }
   [data-intro] { padding-block: .25rem; }
 }
 
-.project-dots {
-  position: absolute;
-  left: calc(100% + 1em);
-  top: 50%;
-  translate: 0 -50%;
+.project-guide {
+  position: relative;
   display: grid;
-  gap: .5em;
+  place-items: center;
+  margin-top: 1.25em;
+  font-size: .8125rem;
+}
+.project-guide > * { grid-area: 1 / 1; }
+.project-guide .drag-hint { margin-top: 0; }
+.project-dots {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
   pointer-events: none;
 }
 .project-dots span {
@@ -684,8 +690,38 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
   .project-dots span { transition: opacity .18s ease, scale .18s ease; }
 }
 
-[data-interacting] + .drag-hint { opacity: 0; }
+[data-interacting] + .project-guide .drag-hint { opacity: 0; }
+[data-interacting] + .project-guide .project-dots { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .drag-hint { transition: opacity .25s ease; }
-  [data-interacting] + .drag-hint { transition-duration: 0s; }
+  .project-guide > :not(.project-time) { transition: opacity .2s ease; }
+  [data-interacting] + .project-guide > * { transition-duration: 0s; }
+}
+
+.project-time {
+  position: absolute;
+  bottom: calc(100% + .45em);
+  width: 68%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: transparent;
+}
+.project-time::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: rgb(255 255 255 / 42%);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-time { display: none; }
+}
+
+header.sticky.scrolled {
+  background-color: color-mix(in srgb, var(--color-bg) 76%, transparent);
+  backdrop-filter: blur(14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  header.sticky { transition: background-color .2s ease; }
 }
