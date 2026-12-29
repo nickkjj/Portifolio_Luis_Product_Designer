@@ -725,3 +725,11 @@ header.sticky.scrolled {
 @media (prefers-reduced-motion: no-preference) {
   header.sticky { transition: background-color .2s ease; }
 }
+
+@media (min-width: 48rem) {
+  .portrait-frame {
+    position: sticky;
+    top: 5rem;
+    max-height: 75vw;
+  }
+}
