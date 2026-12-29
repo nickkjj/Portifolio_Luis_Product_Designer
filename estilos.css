@@ -70,6 +70,9 @@ button,input:where([type=button],[type=reset],[type=submit]){appearance:button}
 .btn-sm{min-height:2rem;padding-inline:.875rem}
 .btn-md{min-height:2.625rem;padding-inline:1.25rem}
 .btn-primary{background-color:var(--color-fg);color:var(--color-bg)}
+.btn-projects{background-color:var(--color-accent);color:#080e18}
+.btn-projects:hover{background-color:#659fff}
+.btn-projects:active{background-color:#3479ed}
 .btn-secondary{background-color:var(--color-surface);border:1px solid var(--color-line-strong);color:var(--color-fg)}
 .btn-icon{cursor:pointer;border-radius:9999px;place-items:center;width:2.75rem;height:2.75rem;display:grid}
 @media (hover:hover){.btn-primary:hover{background-color:#e5e5e5}
