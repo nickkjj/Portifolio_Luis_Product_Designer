@@ -75,7 +75,7 @@ const stack = all('.stack-card')
 const deck = stack[0].parentElement
 const prompts = stack.map(card => one('a',card).lastElementChild.cloneNode(true))
 // O toque vertical continua reservado à rolagem da página.
-function enableDrag(container, startDrag, moveDrag, finishDrag) {
+function enableDrag(container, moveDrag, finishDrag) {
   let pointer = null
   let blockClick = false
   container.addEventListener('dragstart', event => event.preventDefault())
@@ -101,7 +101,6 @@ function enableDrag(container, startDrag, moveDrag, finishDrag) {
       container.setPointerCapture(event.pointerId)
       container.dataset.dragging = ''
       blockClick = true
-      startDrag()
     }
     moveDrag(dx,dy)
   })
@@ -111,7 +110,7 @@ function enableDrag(container, startDrag, moveDrag, finishDrag) {
     pointer = null
     if (!container.hasAttribute('data-dragging')) return
     delete container.dataset.dragging
-    finishDrag(event.type === 'pointerup')
+    finishDrag()
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     container.addEventListener(type, release)
@@ -128,8 +127,8 @@ function enableDrag(container, startDrag, moveDrag, finishDrag) {
 function rotateDeck(direction) {
   for (const card of stack) {
     const next = (+card.dataset.slot + stack.length - direction) % stack.length
-    if (direction === 1 && next === stack.length-1) {
-      card.dataset.recycling = ''
+    if ((direction === 1 && next === stack.length-1) || (direction === -1 && next === 0)) {
+      card.dataset.recycling = direction === 1 ? 'forward' : 'backward'
       setTimeout(() => delete card.dataset.recycling, 710)
     }
     card.dataset.slot = String(next)
@@ -146,29 +145,35 @@ function rotateDeck(direction) {
   }
 }
 
-let nextCycle = 0
-setInterval(() => {
-  if (document.hidden || reduced.matches || !deck.offsetWidth || one('dialog[open]') ||
-      deck.hasAttribute('data-dragging') || deck.matches(':focus-within') || performance.now() < nextCycle) return
-  rotateDeck(1)
-}, 4200)
+// A distância ao ponto inicial controla a velocidade enquanto o ponteiro está pressionado.
+function speedControl(element, changeSpeed) {
+  enableDrag(element, (dx, dy) => {
+    const distance = element === deck && Math.abs(dy) > Math.abs(dx) ? dy : dx
+    const range = Math.min(160, element.clientWidth * .4)
+    changeSpeed(-Math.sign(distance) * Math.min(1, Math.max(0, Math.abs(distance)-6) / range))
+  }, () => changeSpeed(null))
+}
 
-let movingCard, distance
-enableDrag(deck, () => {
-  movingCard = one('[data-slot="0"]', deck)
-  movingCard.getAnimations().forEach(animation => animation.finish())
-}, (dx,dy) => {
-  distance = Math.abs(dx) >= Math.abs(dy) ? dx : dy
-  movingCard.style.translate = Math.max(-deck.clientWidth,Math.min(deck.clientWidth,dx)) + 'px ' + Math.max(-65,Math.min(65,dy)) + 'px'
-}, completed => {
-  movingCard.style.removeProperty('translate')
-  if (completed && Math.abs(distance) > Math.min(55, deck.clientWidth * .14)) {
-    rotateDeck(distance < 0 ? 1 : -1)
-  }
-  nextCycle = performance.now() + 3500
+const automaticInterval = 4200
+let deckSpeed = null
+let nextChange = performance.now() + automaticInterval
+let transitionEnd = 0
+speedControl(deck, speed => {
+  if (speed === null) nextChange = performance.now() + automaticInterval
+  else if (deckSpeed === null) nextChange = transitionEnd
+  deckSpeed = speed
 })
 
-// A posição é cíclica nos dois sentidos, inclusive durante o arraste.
+function updateDeck(time) {
+  if (time < nextChange || document.hidden || one('dialog[open]') || !deck.offsetWidth) return
+  const automatic = deckSpeed === null
+  if (automatic && (reduced.matches || deck.matches(':focus-within'))) return
+  if (!automatic && !deckSpeed) return
+  rotateDeck(deckSpeed < 0 ? -1 : 1)
+  transitionEnd = time + 735
+  nextChange = time + automaticInterval / (1 + 4.5 * Math.abs(deckSpeed))
+}
+
 const strip = one('.logo-loop')
 const track = strip.firstElementChild
 let offset = 0, lastTime = 0, width = 0
@@ -186,14 +191,17 @@ function positionTrack(value) {
   offset = ((value % width) + width) % width
   track.style.transform = 'translate3d(' + -offset + 'px,0,0)'
 }
-let dragOrigin = 0
-enableDrag(strip, () => { dragOrigin = offset }, dx => positionTrack(dragOrigin - dx), () => {
-  lastTime = performance.now()
-})
+let stripSpeed = null
+let velocity = 0
+speedControl(strip, speed => { stripSpeed = speed })
 function frame(time) {
   const dt = Math.min((time-lastTime)/1000,0.05)
   lastTime = time
-  if (!reduced.matches && !strip.hasAttribute('data-dragging')) positionTrack(offset + 40 * dt)
+  updateDeck(time)
+  const target = stripSpeed === null ? (reduced.matches ? 0 : 40) : stripSpeed * 480
+  velocity += (target - velocity) * (1 - Math.exp(-dt / .12))
+  if (reduced.matches && stripSpeed === null) velocity = 0
+  if (velocity) positionTrack(offset + velocity * dt)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

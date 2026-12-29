@@ -609,4 +609,6 @@ to{opacity:.25;translate:0 calc(200% + .125em);scale:.81}
   user-select: none;
 }
 .logo-loop[data-dragging], [data-dragging] > .stack-card > a { cursor: grabbing; }
-[data-dragging] > .stack-card[data-slot="0"] { transition: none; }
+@media (prefers-reduced-motion:no-preference) {
+  .stack-card[data-recycling="backward"] { animation-direction: reverse; }
+}
