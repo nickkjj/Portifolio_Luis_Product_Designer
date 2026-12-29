@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <title>Casa Mastercard × McLaren · Luis Fellipe de Souza</title>
+  <meta name="description" content="Como redesenhei o cadastro da Casa Mastercard e reduzi o tempo médio em 33,3% nos testes internos. Estudo de caso de Luis Fellipe de Souza.">
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="case.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<nav class="tools" aria-label="Navegação do case">
+  <a href="../index.html#casa-mastercard" aria-label="Voltar ao portfólio" title="Voltar ao portfólio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+  <button type="button" id="open-index" aria-haspopup="dialog" aria-controls="index" aria-label="Abrir capítulos"><span>Capítulos</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</nav>
+<dialog id="index" aria-labelledby="index-title">
+  <header><h2 id="index-title">Capítulos</h2><button type="button" class="close" aria-label="Fechar capítulos">×</button></header>
+  <nav aria-label="Capítulos do estudo de caso">
+    <a href="#inicio"><span>00</span>Capa</a>
+    <a href="#publico"><span>01</span>O desafio</a>
+    <a href="#cadastro"><span>02</span>Cadastro em duas etapas</a>
+    <a href="#testes"><span>03</span>Tempo e esforço percebido</a>
+    <a href="#agendamento"><span>04</span>Visita e cursos</a>
+    <a href="#conflito"><span>05</span>Conflito de horários</a>
+    <a href="#entrada"><span>06</span>Check-in na Casa</a>
+    <a href="#sistema"><span>07</span>Interface e desenvolvimento</a>
+    <a href="#resultados"><span>08</span>Resultados do evento</a>
+    <a href="#futuro"><span>09</span>O que eu faria diferente</a>
+  </nav>
+  <button id="motion" type="button" aria-pressed="true">Animações <span></span></button>
+</dialog>
+<main>
+  <header class="hero" id="inicio">
+    <img class="hero-art" alt="McLaren de Fórmula 1 na identidade visual da Casa Mastercard" src="assets/car.webp" width="957" height="1080" fetchpriority="high">
+    <div class="brand" data-fade><img src="assets/logo.webp" width="120" height="72" alt="">Casa Mastercard<span>McLaren</span></div>
+    <div class="hero-content">
+      <p class="eyebrow" data-fade>Product Design &nbsp; / &nbsp; Web app mobile</p>
+      <h1><span>Sua visita.</span> <span>Seu horário.</span></h1>
+      <p class="intro" data-fade>Desenhei o web app da Casa Mastercard para que empreendedores pudessem reservar a visita, escolher um curso e entrar com o QR Code no celular.</p>
+      <a id="play-film" data-fade href="showcase.mp4" aria-haspopup="dialog" aria-controls="film">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4 2.5v13L15.5 9z"/></svg>
+        Assistir ao vídeo <span>0:35</span>
+      </a>
+    </div>
+    <p class="credit" data-fade>Luis Fellipe de Souza <span>Product Designer Pleno &nbsp;·&nbsp; Nex Digital</span></p>
+  </header>
+  <dl class="highlights">
+    <div data-fade><dt>no tempo médio de cadastro nos testes</dt><dd>−<span data-counter>33,3</span>%</dd></div>
+    <div data-fade><dt>para concluir o cadastro após a revisão</dt><dd>2min30s</dd></div>
+    <div data-fade><dt>etapas até criar a conta</dt><dd>4 → 2</dd></div>
+  </dl>
+  <section id="publico">
+    <div class="chapter" data-fade><span>01</span>O desafio</div>
+    <div class="question"><h2>Cinco minutos para criar uma conta.</h2><p data-fade>Entre compromissos no Brás, os clientes da Mastercard precisavam saber o que aconteceria na Casa e se a visita caberia na agenda. A equipe queria reduzir as filas no Shopping Vautier Premium e captar contatos de empresas pelo CNPJ.</p></div>
+    <ol class="steps">
+      <li data-fade><h3>Ouvir a Mastercard</h3>O briefing trouxe o limite de cinco minutos para o cadastro. Na descoberta, não tivemos acesso direto aos clientes.</li>
+      <li data-fade><h3>Estudar outras agendas</h3>Comparei a seleção de horários do Calendly com os fluxos de cursos e ativações que já havíamos criado na Nex.</li>
+      <li data-fade><h3>Definir a sequência</h3>Organizei a jornada de modo que a pessoa conhecesse a experiência antes de criar a conta e reservar a visita.</li>
+    </ol>
+  </section>
+  <section id="cadastro" class="compare surface">
+    <div class="story"><div class="chapter" data-fade><span>02</span>Cadastro em duas etapas</div>
+      <h2>O que a pessoa ganha ao informar o CNPJ?</h2>
+      <p data-fade>Quem tinha empresa podia se cadastrar antes da abertura oficial e reservar um curso. Expliquei esse benefício antes de pedir o número e mostrei o campo só para quem marcou “Sim”.</p>
+      <div class="rationale" data-fade><h3>De quatro telas para duas</h3><small>Na primeira versão, a pessoa avançava uma tela para informar nome e celular e outra para preencher e-mail e data de nascimento. Reuni nome, e-mail e celular com a pergunta sobre CNPJ e deixei a criação da senha para o final.</small></div>
+      <small data-fade>Selecione uma tela para ver os detalhes.</small>
+    </div>
+    <div class="pair"><figure class="screen" data-rise><figcaption><span>01</span>Dados e CNPJ</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Dados e CNPJ"><img loading="lazy" src="assets/start.webp" width="390" height="1410" alt="Primeira etapa do cadastro com a opção de CNPJ selecionada."></button></figure><figure class="screen" data-rise><figcaption><span>02</span>Senha</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Senha"><img loading="lazy" src="assets/password.webp" width="390" height="1071" alt="Criação de senha, critérios e aceite dos termos."></button></figure></div>
+  </section>
+  <section id="testes">
+    <div class="chapter" data-fade><span>03</span>Tempo e esforço percebido</div><h2>O cadastro já era rápido. Ainda parecia longo.</h2>
+    <div class="columns charts">
+      <div data-chart><h3>Tempo médio de cadastro</h3><strong>1min15s a menos</strong>
+        <p>Primeira versão · 4 etapas<b>3min45s</b></p><div class="track"><i style="--size:75%"></i></div>
+        <p>Segunda versão · 2 etapas<b>2min30s</b></p><div class="track"><i style="--size:50%"></i></div>
+        <small>A barra completa representa o limite de 5 minutos.</small>
+      </div>
+      <div data-fade><p>Três profissionais da Nex testaram o cadastro. Também enviamos a versão de homologação à Mastercard para um teste interno com outras cinco pessoas.</p>
+      <p>O tempo da primeira versão já ficava abaixo do limite, mas quem testou sentiu que havia etapas demais. Foi esse relato que me levou a rever a sequência. Com duas etapas, o tempo médio caiu de 225 para 150 segundos.</p></div>
+    </div>
+  </section>
+  <section id="agendamento" class="surface">
+    <div class="chapter" data-fade><span>04</span>Visita e cursos</div><h2>Primeiro a visita, depois o curso.</h2>
+    <p data-fade class="lead">A sessão de uma hora definia quais aulas de 30 minutos cabiam na visita. Com oito cursos e até 40 vagas por turma, a ideia era facilitar a escolha e evitar a superlotação das turmas.</p>
+    <div class="flow"><figure class="screen" data-rise><figcaption><span>01</span>Início</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Início"><img loading="lazy" src="assets/home.webp" width="390" height="844" alt="Atalhos de agendamento, QR Code e perfil."></button></figure><figure class="screen" data-rise><figcaption><span>02</span>Visita</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Visita"><img loading="lazy" src="assets/visit.webp" width="390" height="1030" alt="Duração e regras da visita à Casa."></button></figure><figure class="screen" data-rise><figcaption><span>03</span>Horários</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Horários"><img loading="lazy" src="assets/slots.webp" width="390" height="919" alt="Sessão das 10h às 11h selecionada."></button></figure><figure class="screen" data-rise><figcaption><span>04</span>Cursos</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Cursos"><img loading="lazy" src="assets/courses.webp" width="390" height="1576" alt="Calendário e grade de cursos para empresas."></button></figure></div>
+  </section>
+  <section id="conflito">
+    <div class="chapter" data-fade><span>05</span>Conflito de horários</div>
+    <div class="question"><h2>E se o curso começar depois da visita?</h2><p data-fade>Mantive a programação completa visível. Se a turma ficasse fora da sessão reservada, o web app explicava o conflito antes da confirmação. A pessoa poderia mudar a visita ou consultar outra turma.</p></div>
+    <div class="sim" data-fade>
+      <div><h3>Simule uma escolha</h3><p>Visita reservada das 10h às 11h</p><small>Selecione o início de uma aula de 30 minutos.</small></div>
+      <div><div role="group" aria-label="Horário do curso" class="times"><button aria-pressed="false">10h</button><button aria-pressed="false">10h30</button><button aria-pressed="true">14h</button></div>
+      <p id="feedback" aria-live="polite">A aula das 14h começa depois da sua visita. Reagende a visita ou escolha outra turma.</p></div>
+    </div>
+  </section>
+  <section id="entrada" class="compare surface">
+    <div class="story"><div class="chapter" data-fade><span>06</span>Check-in na Casa</div><h2>O que apresentar na entrada?</h2><p data-fade>O visitante recebia a confirmação por e-mail. Na tela de sucesso, destaquei o horário, o endereço e a orientação de chegar 15 minutos antes.</p><div class="rationale" data-fade><h3>QR Code à mão</h3><small>Na Casa, bastava abrir o código pelo atalho da tela inicial. A equipe da Mastercard fazia a leitura no local e liberava a entrada de quem tinha reserva.</small></div></div>
+    <div class="pair"><figure class="screen" data-rise><figcaption><span>01</span>Confirmação</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Confirmação"><img loading="lazy" src="assets/success.webp" width="390" height="844" alt="Visita confirmada, com data, local e orientação de chegada."></button></figure><figure class="screen" data-rise><figcaption><span>02</span>QR Code</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de QR Code"><img loading="lazy" src="assets/pass.webp" width="390" height="844" alt="Código de entrada e dados da próxima sessão."></button></figure></div>
+  </section>
+  <section id="sistema">
+    <div class="chapter" data-fade><span>07</span>Interface e desenvolvimento</div><h2>Como reconhecer a escolha sem depender da cor?</h2>
+    <div class="columns">
+      <div data-fade><p>Parti da base white label da Nex e criei um sistema para a Casa com a identidade visual, a tipografia MarkForMCNrw e os espaçamentos definidos pela Mastercard.</p>
+      <div class="slot-art"><img src="assets/states.webp" width="342" height="291" alt="Grade original de horários com estados reservado, disponível e selecionado."></div><small>O horário escolhido combina fundo laranja, texto escuro e um ícone de confirmação. Os indisponíveis trazem o rótulo “Reservado”.</small></div>
+      <div data-fade><h3>Da regra ao componente</h3><p>Documentei no Figma o que acontecia ao tentar reservar um curso sem visita ou sem CNPJ. Cada aviso indicava o próximo passo.</p>
+      <div class="pair notices"><figure class="screen" data-rise><figcaption><span>01</span>Sem visita</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Sem visita"><img loading="lazy" src="assets/block.webp" width="390" height="844" alt="Aviso para agendar a sessão antes de escolher o curso."></button></figure><figure class="screen" data-rise><figcaption><span>02</span>Sem CNPJ</figcaption><button type="button" class="enlarge" aria-label="Ampliar imagem de Sem CNPJ"><img loading="lazy" src="assets/access.webp" width="390" height="844" alt="Aviso sobre a exigência de CNPJ para os cursos."></button></figure></div>
+      <h3>Mais de três rodadas de handoff</h3><small>Depois de cada revisão da Mastercard, alinhei os ajustes com o desenvolvedor no Dev Mode. Na homologação, comparamos a implementação com as telas aprovadas.</small></div>
+    </div>
+  </section>
+  <section id="resultados" class="surface"><div class="chapter" data-fade><span>08</span>Resultados do evento</div>
+    <div class="question"><h2>Entre 80 e 90 relatos de participantes.</h2><p data-fade>Segundo a estimativa da equipe, os visitantes destacaram a facilidade para acompanhar a programação, agendar a visita e escolher um curso.</p></div>
+    <div class="columns"><p data-fade>Essa foi a primeira edição da Casa. Sem uma edição anterior para comparação, não foi possível medir a redução das filas.</p><p data-fade>A Mastercard não compartilhou os totais de cadastros e CNPJs captados. A redução de 33,3% se refere ao tempo médio de cadastro nos testes internos.</p></div>
+  </section>
+  <section id="futuro"><div class="chapter" data-fade><span>09</span>O que eu faria diferente</div>
+    <h2>O cronômetro dizia que a meta estava cumprida. Quem testou ainda via etapas demais.</h2>
+    <div class="columns"><p data-fade>Aprendi a perguntar quanto esforço a tarefa exigiu, mesmo quando o tempo estava dentro da meta. Na próxima edição, eu observaria os clientes usando o app entre compromissos e testaria sugestões de cursos por tipo de negócio.</p>
+    <p data-fade>Também registraria o início e a conclusão de cada etapa para medir abandono e conversão. Para entender a ocupação das turmas, compararia as presenças confirmadas com o número de vagas oferecidas.</p></div>
+    <a class="deck" href="https://www.figma.com/design/sMILXjMi5cNjDmir3M9No1/Mastercard-_-mclaren-house?node-id=468-3" target="_blank" rel="noopener noreferrer">Ver os 20 slides no Figma ↗</a>
+    <footer><span>Luis Fellipe de Souza &nbsp; / &nbsp; Product Designer</span><span>Casa Mastercard &nbsp; × &nbsp; McLaren</span></footer>
+  </section>
+</main>
+<nav class="outro" aria-label="Fim da apresentação"><a href="../index.html#casa-mastercard">← &nbsp; Voltar aos projetos</a><a href="#inicio">Início &nbsp; ↑</a></nav>
+<dialog id="film" aria-labelledby="film-title">
+  <header><strong id="film-title">Casa Mastercard × McLaren</strong><button type="button" class="close" aria-label="Fechar vídeo">×</button></header>
+  <video preload="none" controls playsinline aria-label="Jornada do participante" aria-describedby="film-note film-description" src="showcase.mp4"></video>
+  <p id="film-note">Do cadastro em duas etapas ao QR Code de entrada.</p>
+  <p id="film-description">A participante cria sua conta, reserva a sessão das 10h, consulta os cursos para empresas e chega 15 minutos antes para validar o QR Code com a equipe da Casa.</p>
+</dialog>
+<dialog id="viewer" aria-label="Visualização ampliada">
+  <header><span aria-live="polite"></span><button type="button" class="close" aria-label="Fechar imagem">×</button></header>
+  <div class="zoom-stage"></div>
+  <div class="viewer-controls"><button type="button" id="prev" aria-label="Tela anterior">←</button><span></span><button type="button" id="next" aria-label="Próxima tela">→</button></div>
+</dialog>
+</body>
+</html>

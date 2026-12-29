@@ -120,8 +120,9 @@ for (const article of all('#projetos article')) {
   const title = one('h3,h4',article)
   const duration = link.textContent.match(/\d+:\d+/)
   const category = title.nextElementSibling.textContent
+  const action = duration ? 'Assistir' : link.target === '_blank' ? 'Ver no Figma' : 'Ver case'
   addProject(link, title.textContent, duration ? category + ' · ' + duration[0] : category,
-    one('img',link).src, duration ? 'Assistir' : 'Ver no Figma')
+    one('img',link).src, action)
 }
 const prompts = stack.map(card => one('a',card).lastElementChild.cloneNode(true))
 // O toque vertical continua reservado à rolagem da página.
