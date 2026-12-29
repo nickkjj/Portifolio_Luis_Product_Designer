@@ -537,7 +537,7 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 .hero-rail {
   --compact-width: 26.25em;
   --compact-scale: .905;
-  width: min(100% - 2.5rem, 2 * var(--compact-width) * var(--compact-scale));
+  width: min(100% - 2.5rem, 1.5 * var(--compact-width) * var(--compact-scale));
   margin-inline: auto;
 }
 .project-stack {
@@ -604,6 +604,8 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 }
 @media (max-height: 26rem) {
   .project-stack { --featured-height: 6em; }
+  .featured .stack-card > a > span:first-of-type > span:first-child { font-size: 1em; }
+  .deck-window.featured .stack-card > a { row-gap: .3em; }
 }
 .collapsible{grid-template-rows:1fr;display:grid}
 .collapsible-inner{min-height:0;overflow:hidden}
@@ -766,21 +768,13 @@ body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-san
 
 .project-time {
   position: absolute;
-  top: calc(var(--featured-height) - 2px);
-  inset-inline: var(--featured-radius);
+  inset: 0 0 auto;
+  height: var(--featured-height);
   z-index: 1;
   pointer-events: none;
-  height: 2px;
-  overflow: hidden;
-  background: transparent;
-}
-.project-time::before {
-  content: "";
-  display: block;
-  height: 100%;
-  background: rgb(255 255 255 / 42%);
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
+  border: 2px solid rgb(255 255 255 / 42%);
+  border-radius: var(--featured-radius);
+  clip-path: inset(0 calc(100% - var(--progress, 0) * 100%) 0 0);
 }
 @media (prefers-reduced-motion: reduce) {
   .project-time { display: none; }
