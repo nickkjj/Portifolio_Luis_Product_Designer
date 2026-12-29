@@ -74,12 +74,61 @@ toggle.onclick = () => {
 const stack = all('.stack-card')
 const deck = stack[0].parentElement
 const prompts = stack.map(card => one('a',card).lastElementChild.cloneNode(true))
-function cycle() {
-  if (document.hidden || reduced.matches || !deck.offsetWidth || one('dialog[open]') ||
-      deck.matches(':hover, :focus-within')) return
+// O toque vertical continua reservado à rolagem da página.
+function enableDrag(container, startDrag, moveDrag, finishDrag) {
+  let pointer = null
+  let blockClick = false
+  container.addEventListener('dragstart', event => event.preventDefault())
+  container.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('dialog')) return
+    blockClick = false
+    pointer = {id:event.pointerId, x:event.clientX, y:event.clientY}
+  })
+  container.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return
+    if (event.buttons === 0) {
+      release(event)
+      return
+    }
+    const dx = event.clientX - pointer.x
+    const dy = event.clientY - pointer.y
+    if (!container.hasAttribute('data-dragging')) {
+      if (Math.hypot(dx,dy) < 6) return
+      if (event.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
+        pointer = null
+        return
+      }
+      container.setPointerCapture(event.pointerId)
+      container.dataset.dragging = ''
+      blockClick = true
+      startDrag()
+    }
+    moveDrag(dx,dy)
+  })
+  function release(event) {
+    if (pointer?.id !== event.pointerId) return
+    if (event.type === 'lostpointercapture' && event.target !== container) return
+    pointer = null
+    if (!container.hasAttribute('data-dragging')) return
+    delete container.dataset.dragging
+    finishDrag(event.type === 'pointerup')
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    container.addEventListener(type, release)
+  }
+  container.addEventListener('click', event => {
+    if (blockClick && event.detail) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    blockClick = false
+  }, true)
+}
+
+function rotateDeck(direction) {
   for (const card of stack) {
-    const next = (+card.dataset.slot + stack.length - 1) % stack.length
-    if (next === stack.length-1) {
+    const next = (+card.dataset.slot + stack.length - direction) % stack.length
+    if (direction === 1 && next === stack.length-1) {
       card.dataset.recycling = ''
       setTimeout(() => delete card.dataset.recycling, 710)
     }
@@ -96,12 +145,33 @@ function cycle() {
     anchor.lastElementChild.replaceWith(prompts[next].cloneNode(true))
   }
 }
-setInterval(cycle, 4200)
 
-// Repetição contínua dos logotipos, com pausa ao passar o mouse
+let nextCycle = 0
+setInterval(() => {
+  if (document.hidden || reduced.matches || !deck.offsetWidth || one('dialog[open]') ||
+      deck.hasAttribute('data-dragging') || deck.matches(':focus-within') || performance.now() < nextCycle) return
+  rotateDeck(1)
+}, 4200)
+
+let movingCard, distance
+enableDrag(deck, () => {
+  movingCard = one('[data-slot="0"]', deck)
+  movingCard.getAnimations().forEach(animation => animation.finish())
+}, (dx,dy) => {
+  distance = Math.abs(dx) >= Math.abs(dy) ? dx : dy
+  movingCard.style.translate = Math.max(-deck.clientWidth,Math.min(deck.clientWidth,dx)) + 'px ' + Math.max(-65,Math.min(65,dy)) + 'px'
+}, completed => {
+  movingCard.style.removeProperty('translate')
+  if (completed && Math.abs(distance) > Math.min(55, deck.clientWidth * .14)) {
+    rotateDeck(distance < 0 ? 1 : -1)
+  }
+  nextCycle = performance.now() + 3500
+})
+
+// A posição é cíclica nos dois sentidos, inclusive durante o arraste.
 const strip = one('.logo-loop')
 const track = strip.firstElementChild
-let offset = 0, lastTime = 0, speed = 0, width = 0
+let offset = 0, lastTime = 0, width = 0
 function resizeStrip() {
   width = track.firstElementChild.getBoundingClientRect().width
   if (!width) return
@@ -111,15 +181,19 @@ function resizeStrip() {
 new ResizeObserver(resizeStrip).observe(track.firstElementChild)
 addEventListener('resize', resizeStrip)
 resizeStrip()
+function positionTrack(value) {
+  if (!width) return
+  offset = ((value % width) + width) % width
+  track.style.transform = 'translate3d(' + -offset + 'px,0,0)'
+}
+let dragOrigin = 0
+enableDrag(strip, () => { dragOrigin = offset }, dx => positionTrack(dragOrigin - dx), () => {
+  lastTime = performance.now()
+})
 function frame(time) {
   const dt = Math.min((time-lastTime)/1000,0.05)
   lastTime = time
-  if (!reduced.matches && width) {
-    const target = strip.matches(':hover') ? 0 : 40
-    speed += (target-speed) * (1-Math.exp(-dt/0.24))
-    offset = (offset + speed * dt) % width
-    track.style.transform = `translate3d(-${offset}px,0,0)`
-  } else track.style.transform = ''
+  if (!reduced.matches && !strip.hasAttribute('data-dragging')) positionTrack(offset + 40 * dt)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
@@ -159,12 +233,7 @@ for (const trigger of all('a[aria-haspopup="dialog"]')) {
     const box = trigger.getBoundingClientRect()
     dialog.style.transformOrigin = `${box.left+box.width/2}px ${box.top+box.height/2}px`
     for (const playing of all('video')) if (!playing.paused) playing.pause()
-    if (dialog === ccxp && !one('.case-panel', pages)) splitCaseArtwork()
     dialog.showModal()
-    if (dialog === ccxp) {
-      one('.ccxp-content', ccxp).scrollTop = 0
-      setCaseLayout()
-    }
     one('.overflow-y-auto',dialog).scrollTo(0, 0)
   }
   one('button[aria-label="Fechar"]',dialog).onclick = close
@@ -176,128 +245,6 @@ for (const trigger of all('a[aria-haspopup="dialog"]')) {
     trigger.focus({preventScroll:true})
   }
 }
-
-// Coordenadas do layout original de 1600px. Os recortes usam a mesma imagem
-// de cada seção, preservando as fontes e o alinhamento do protótipo.
-const caseRegions = [
-  [[0, 520, 1010, 1600]],
-  [[0, 155], [175, 810, 1600], [380, 562, 1040, 1600],
-   [766, 505, 1600], [997, 400, 750, 1100, 1600]],
-  [[0, 275], [290, 790, 1600], [510, 535, 1030, 1600],
-   [853, 530, 1000, 1600], [1020, 1600]],
-  [[0, 665, 1100, 1600]],
-  [[0, 665, 1100, 1600]],
-  [[0, 665, 1100, 1600]],
-  [[0, 225], [244, 1600], [385, 444, 805, 1165, 1600]],
-  [[0, 447, 850, 1600]],
-  [[0, 260], [270, 790, 1600]],
-  [[0, 260], [280, 800, 1600], [750, 1600], [895, 1600], [1045, 1600],
-   [1180, 1600], [1320, 1600], [1465, 1600], [1600, 1600], [1790, 1600]],
-  [[0, 300], [315, 790, 1600], [540, 1600]]
-]
-
-function splitCaseArtwork() {
-  const images = all(':scope > img', pages)
-  images.forEach((image, index) => {
-    const panel = document.createElement('div')
-    panel.className = 'case-panel'
-    panel.style.aspectRatio = '1600 / ' + image.height
-    const rows = caseRegions[index]
-    rows.forEach(([top, ...edges], row) => {
-      const bottom = rows[row + 1]?.[0] ?? image.height
-      let left = 0
-      edges.forEach((right, column) => {
-        const part = document.createElement('div')
-        part.className = 'case-piece'
-        part.style.inset = top/image.height*100+'% '+(1600-right)/16+'% '+(image.height-bottom)/image.height*100+'% '+left/16+'%'
-        part.style.backgroundImage = 'url("' + image.getAttribute('src') + '")'
-        part.style.backgroundSize = 160000/(right-left)+'% '+image.height*100/(bottom-top)+'%'
-        part.style.backgroundPosition = (left ? left/(1600-right+left)*100 : 0)+'% '+(top ? top/(image.height-bottom+top)*100 : 0)+'%'
-        part.style.setProperty('--delay', column * 85 + 'ms')
-        panel.append(part)
-        left = right
-      })
-    })
-    image.replaceWith(panel)
-  })
-}
-
-const ccxp = one('.ccxp')
-const pages = one('#ccxp-paginas')
-const zoom = one('[aria-controls="ccxp-leitor"]')
-const reader = one('.overflow-y-auto', ccxp)
-const compact = matchMedia('(width < 64rem)')
-const progress = one('.case-progress')
-const story = one('.ccxp-text', ccxp)
-let caseFrame = 0
-let caseObserver
-
-function updateCase() {
-  caseFrame = 0
-  const offset = reader.scrollTop
-  const range = reader.scrollHeight - reader.clientHeight
-  progress.style.transform = 'scaleX(' + (range ? offset / range : 0) + ')'
-  const shift = reduced.matches ? 0 : Math.min(offset * .23, reader.clientWidth * .13)
-  ccxp.style.setProperty('--shift', shift + 'px')
-}
-
-function scheduleCase() {
-  if (ccxp.open && !caseFrame) caseFrame = requestAnimationFrame(updateCase)
-}
-
-function revealCase() {
-  caseObserver?.disconnect()
-  ccxp.classList.remove('animating')
-  if (reduced.matches || !ccxp.open || !('IntersectionObserver' in window)) return
-  const elements = all('.case-piece, .ccxp-text section > *, .case-heading', ccxp)
-  caseObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue
-      entry.target.classList.add('arrived')
-      caseObserver.unobserve(entry.target)
-    }
-  }, {root:reader, rootMargin:'0px 0px -3% 0px'})
-  for (const el of elements) {
-    el.classList.remove('arrived')
-    caseObserver.observe(el)
-  }
-  ccxp.classList.add('animating')
-}
-
-function setCaseLayout() {
-  const mobile = compact.matches
-  story.classList.toggle('reading', mobile)
-  pages.hidden = mobile
-  reader.scrollTo(0,0)
-  revealCase()
-  scheduleCase()
-}
-
-zoom.onclick = () => {
-  const position = reader.scrollTop / reader.scrollHeight
-  const expanded = ccxp.classList.toggle('expanded')
-  zoom.setAttribute('aria-pressed', String(expanded))
-  zoom.textContent = expanded ? 'Restaurar' : 'Ampliar'
-  reader.scrollTop = position * reader.scrollHeight
-  scheduleCase()
-}
-reader.addEventListener('scroll',scheduleCase,{passive:true})
-compact.addEventListener('change',setCaseLayout)
-reduced.addEventListener('change', () => {
-  revealCase()
-  scheduleCase()
-})
-addEventListener('resize', scheduleCase)
-ccxp.addEventListener('close', () => {
-  caseObserver?.disconnect()
-  cancelAnimationFrame(caseFrame)
-  caseFrame = 0
-  ccxp.classList.remove('expanded')
-  zoom.setAttribute('aria-pressed', 'false')
-  zoom.textContent = 'Ampliar'
-  ccxp.classList.remove('animating')
-  ccxp.style.removeProperty('--shift')
-})
 
 const reel = one('#showreel video')
 const cover = reel.nextElementSibling

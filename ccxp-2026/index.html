@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070e16">
+  <title>Amazon Prime na CCXP 2026 · Luis Fellipe de Souza</title>
+  <meta name="description" content="O redesign do web app que ajudou visitantes da CCXP a descobrir e agendar as ativações da Amazon Prime. Um estudo de caso de Luis Fellipe de Souza.">
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+  <link rel="stylesheet" href="case.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<nav class="tools" aria-label="Navegação do case">
+  <a href="../index.html#ccxp-2026" aria-label="Voltar ao portfólio" title="Voltar ao portfólio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+  <button type="button" id="open-index" aria-haspopup="dialog" aria-controls="index" aria-label="Abrir capítulos"><span>Capítulos</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</nav>
+<dialog id="index" aria-labelledby="index-title">
+  <header><h2 id="index-title">Capítulos</h2><button type="button" class="close" aria-label="Fechar capítulos">×</button></header>
+  <nav aria-label="Capítulos do estudo de caso">
+    <a href="#inicio"><span>00</span>Capa</a>
+    <a href="#publico"><span>01</span>Público e oportunidade</a>
+    <a href="#processo"><span>02</span>Meu papel e o processo</a>
+    <a href="#cadastro"><span>03</span>Primeiro acesso</a>
+    <a href="#descoberta"><span>04</span>Descoberta</a>
+    <a href="#agendamento"><span>05</span>Agendamento</a>
+    <a href="#ingresso"><span>06</span>A solução em uso</a>
+    <a href="#sistema"><span>07</span>Sistema visual</a>
+    <a href="#validacao"><span>08</span>Validação e escopo</a>
+    <a href="#resultados"><span>09</span>Resultados</a>
+    <a href="#futuro"><span>10</span>Aprendizado e próxima edição</a>
+  </nav>
+  <button id="motion" type="button" aria-pressed="true">Animações <span></span></button>
+</dialog>
+<main>
+  <header class="hero" id="inicio">
+    <img class="hero-art" alt="" src="assets/fallout.png" width="1010" height="985" fetchpriority="high">
+    <div class="brand" data-fade><img src="assets/prime.png" alt="Amazon Prime" width="453" height="98"><span>CCXP 2026</span></div>
+    <div class="hero-content">
+      <p class="eyebrow" data-fade>Product Design &nbsp; / &nbsp; Web app mobile</p>
+      <h1><span>Cadastro mais rápido.</span> <span>Mais tempo na CCXP.</span></h1>
+      <p class="intro" data-fade>Redesenhei o cadastro e o agendamento das ativações Amazon Prime para o público reservar um horário e aproveitar a CCXP enquanto espera.</p>
+    </div>
+    <p class="credit" data-fade>Luis Fellipe de Souza <span>Product Designer Pleno &nbsp;·&nbsp; Nex Digital</span></p>
+  </header>
+  <dl class="highlights blue">
+    <div data-fade><dt>cadastros no web app em 2026</dt><dd><span data-counter>70</span> mil</dd></div>
+    <div data-fade><dt>em cadastros em relação a 2025</dt><dd>+<span data-counter>34,6</span>%</dd></div>
+    <div data-fade><dt>para concluir o cadastro em 2026</dt><dd>3–5 min</dd></div>
+  </dl>
+  <section id="publico">
+    <div class="chapter" data-fade><span>01</span>Público e oportunidade</div>
+    <div class="question"><h2>Valia a pena entrar<br> na fila?</h2>
+      <p data-fade>Para decidir, o visitante precisava saber o que acontecia no estande, quais eram as regras e quando poderia participar. Muitas vezes, só descobria isso ao perguntar à equipe no local.</p>
+    </div>
+    <div class="posters">
+      <figure data-rise><img src="assets/fallout.png" alt="" width="1010" height="985" loading="lazy"><figcaption>Fallout</figcaption></figure>
+      <figure data-rise><img src="assets/the-boys.png" alt="" width="960" height="956" loading="lazy"><figcaption>The Boys</figcaption></figure>
+      <figure data-rise><img src="assets/spider-noir.png" alt="" width="1020" height="919" loading="lazy"><figcaption>Spider-Noir</figcaption></figure>
+    </div>
+    <div class="audience">
+      <p data-fade><strong>16 a 32 anos</strong><small>Público definido pela Amazon</small></p>
+      <p data-fade><b>Cerca de 150 pessoas</b> responderam à pesquisa que a Amazon enviou por e-mail após a CCXP 2025. Elas queriam conhecer as ativações sem depender da equipe do estande e aproveitar o evento enquanto esperavam.</p>
+    </div>
+    <p class="eyebrow" data-fade>Indicadores da Amazon &nbsp; / &nbsp; CCXP 2025</p>
+    <dl class="stats">
+      <div data-fade><dt>relataram dificuldade no cadastro</dt><dd>17%</dd></div>
+      <div data-fade><dt>relataram dificuldade no agendamento</dt><dd>6%</dd></div>
+      <div data-fade><dt>concluíram o cadastro, mas não fizeram nenhum agendamento</dt><dd>3,3%</dd></div>
+      <div data-fade><dt>foi a nota de satisfação com o app</dt><dd>3,2 de 5</dd></div>
+    </dl>
+  </section>
+  <section class="surface" id="processo">
+    <div class="chapter" data-fade><span>02</span>Meu papel e o processo</div>
+    <h2>Três semanas para refazer a jornada</h2>
+    <div class="columns">
+      <p data-fade>Não participei da versão de 2025. Em 2026, fui o único Product Designer e conduzi as decisões de UX e UI da análise inicial à entrega. Trabalhei com uma PM, um PO, um tech lead e um desenvolvedor sênior.</p>
+      <p data-fade>Em 2025, algumas pessoas concluíram o cadastro sem agendar uma sessão. O desafio era explicar o próximo passo e facilitar a escolha de um horário disponível.</p>
+    </div>
+    <ol class="steps">
+      <li data-rise><h3>Análise com IA</h3>Usamos Claude e ChatGPT para identificar padrões nos comentários e nos dados quantitativos da pesquisa. Conferimos os achados nas planilhas e nos relatórios da Amazon.</li>
+      <li data-rise><h3>Referências de agenda</h3>Estudei como o Calendly apresenta horários disponíveis. Usei Apple e Material Design como referências para agrupar informações e organizar controles.</li>
+      <li data-rise><h3>Entrega contínua</h3>Compartilhei as mudanças do Figma com os desenvolvedores ao longo do projeto. A Amazon revisou as entregas da primeira semana à homologação.</li>
+    </ol>
+    <div class="timeline" data-fade>
+      <div><span>Início</span>Análise da versão anterior</div>
+      <div><span>Desenvolvimento</span>Design e entregas para engenharia</div>
+      <div><span>Encerramento</span>Homologação e publicação</div>
+    </div>
+    <small data-fade>Semanas 1 a 3 &nbsp; / &nbsp; Revisões com a Amazon durante todo o projeto</small>
+    <div class="estimate navy" data-rise>
+      <div><p class="eyebrow">Estimativa e entrega</p><strong>5 semanas → 3</strong></div>
+      <p>Entregamos em 40% menos tempo que o previsto. O trabalho em paralelo e a análise assistida por IA fizeram parte do processo.</p>
+    </div>
+  </section>
+  <section class="compare " id="cadastro">
+    <div class="story">
+      <div class="chapter" data-fade><span>03</span>Primeiro acesso</div>
+      <h2>Por que informar meu e-mail?</h2>
+      <p data-fade>Em 2025, a tela mencionava o acesso prioritário, mas não explicava como agendar uma ativação. Na pesquisa, 17% relataram dificuldade no cadastro.</p>
+      <div class="rationale" data-fade><h3>Decisão de design</h3><p>Mostrei como o assinante Prime pode agendar uma ativação e usar a fila prioritária. Indiquei qual e-mail usar e como comprovar a assinatura.</p></div>
+
+    </div>
+    <div class="pair">
+      <figure class="screen" data-rise>
+  <figcaption><span>2025 · Antes</span> Entrada</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Entrada · 2025 · Antes" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="377" height="814" src="assets/cadastro-25.png" alt="Acesso de 2025 com campo de e-mail."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>2026 · Depois</span> Entrada orientada</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Entrada orientada · 2026 · Depois" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="392" height="846" src="assets/cadastro-26.png" alt="Acesso de 2026 com instruções de assinatura Prime."></button>
+</figure>
+    </div>
+  </section>
+  <section class="compare navy" id="descoberta">
+    <div class="story">
+      <div class="chapter" data-fade><span>04</span>Descoberta</div>
+      <h2>O que acontece na ativação?</h2>
+      <p data-fade>Em Fallout, a descrição, os benefícios e as restrições disputavam atenção em um texto longo. Era difícil decidir se valia a pena participar.</p>
+      <div class="rationale" data-fade><h3>Decisão de design</h3><p>Deixei a sinopse expansível. Separei duração, idade, benefício Prime e regras das filas para que o visitante pudesse decidir sem procurar a equipe.</p></div>
+      <small data-fade>Recortes do início das duas telas. O conteúdo continua na rolagem.</small>
+    </div>
+    <div class="pair">
+      <figure class="screen" data-rise>
+  <figcaption><span>2025 · Antes</span> Descrição original</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Descrição original · 2025 · Antes" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="377" height="1003" src="assets/fallout-25.png" alt="A descrição de Fallout e as regras de 2025 em um texto extenso."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>2026 · Depois</span> Detalhe de Fallout</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Detalhe de Fallout · 2026 · Depois" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="392" height="1003" src="assets/fallout-26.png" alt="Fallout em 2026, com idade, duração, capacidade e benefícios separados."></button>
+</figure>
+    </div>
+  </section>
+  <section class="compare " id="agendamento">
+    <div class="story">
+      <div class="chapter" data-fade><span>05</span>Agendamento</div>
+      <h2>Qual horário está livre?</h2>
+      <p data-fade>Na pesquisa de 2025, 6% relataram dificuldade para agendar. Era difícil identificar horários com vagas. O aviso de conflito só aparecia depois que o visitante tentava agendar.</p>
+      <div class="rationale" data-fade><h3>Decisão de design</h3><p>Destaquei os horários e as vagas. Mantive os conflitos visíveis e indiquei qual reserva coincidia com a sessão para o visitante poder rever a agenda.</p></div>
+      <div data-fade><h3>Uma reserva por ativação</h3><p>Em reunião com a Amazon, propus manter a vaga até confirmar o novo horário. A Amazon manteve o cancelamento prévio para evitar reservas duplicadas. Decidimos em conjunto avisar que a vaga seria liberada.</p></div>
+    </div>
+    <div class="pair">
+      <figure class="screen" data-rise>
+  <figcaption><span>2025 · Antes</span> Sessões</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Sessões · 2025 · Antes" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="377" height="814" src="assets/horarios-25.png" alt="Escolha pelo número da sessão em 2025."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>2026 · Depois</span> Horários e vagas</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Horários e vagas · 2026 · Depois" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="392" height="890" src="assets/horarios-26.png" alt="Às 9h há três vagas. Às 9h30 a sessão está esgotada. Às 10h há um conflito com The Boys."></button>
+</figure>
+    </div>
+  </section>
+  <section class="blue" id="ingresso">
+    <div class="chapter" data-fade><span>06</span>A solução em uso</div>
+    <h2>Um horário marcado para voltar</h2>
+    <p class="lead" data-fade>Com a reserva confirmada, o visitante pode explorar a CCXP. O app orienta a chegar dez minutos antes da sessão e apresentar o QR code na entrada.</p>
+    <div class="flow">
+      <figure class="screen" data-rise>
+  <figcaption><span>01</span> Revisar a sessão</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Revisar a sessão · 01" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="322" height="695" src="assets/sessao.png" alt="A reserva temporária permite conferir a sessão e incluir um acompanhante."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>02</span> Confirmar a reserva</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Confirmar a reserva · 02" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="322" height="695" src="assets/confirmacao.png" alt="A tela de confirmação oferece acesso ao ingresso."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>03</span> Encontrar o ingresso</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Encontrar o ingresso · 03" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="322" height="695" src="assets/ingressos.png" alt="Ingressos para Fallout e The Boys organizados por data e horário."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>04</span> Apresentar o QR code</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Apresentar o QR code · 04" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="322" height="865" src="assets/qr.png" alt="Ingresso de exemplo com QR code, horário e orientações de chegada."></button>
+</figure>
+    </div>
+  </section>
+  <section class="compare surface" id="sistema">
+    <div class="story">
+      <div class="chapter" data-fade><span>07</span>Sistema visual</div>
+      <h2>Dois temas, uma mesma lógica</h2>
+      <p data-fade>Parti do White Label NEX.lab e criei componentes locais para corrigir campos e ícones. Usei variáveis do Figma para alternar entre os temas Escuro e Azul sem recolorir cada tela.</p>
+      <dl class="stats">
+        <div data-fade><dt>fluxos</dt><dd>5</dd></div><div data-fade><dt>telas nos temas</dt><dd>82</dd></div><div data-fade><dt>idiomas</dt><dd>2</dd></div>
+      </dl>
+      <div data-fade><h3>Contraste do texto branco</h3>
+        <div class="swatches"><div>4,09:1<small>#0578FF</small></div><div>5,28:1<small>#0066E0</small></div></div>
+        <small>Ao ajustar o azul, o contraste desse par superou o mínimo de 4,5:1 para texto comum.</small>
+      </div>
+    </div>
+    <div class="pair">
+      <figure class="screen" data-rise>
+  <figcaption><span>Tema</span> Escuro</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Escuro · Tema" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="334" height="771" src="assets/escuro.png" alt="Lista de sessões no tema Escuro."></button>
+</figure>
+      <figure class="screen" data-rise>
+  <figcaption><span>Tema</span> Azul</figcaption>
+  <button type="button" class="enlarge" aria-label="Ampliar Azul · Tema" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="334" height="771" src="assets/azul.png" alt="A mesma lista de sessões no tema Azul."></button>
+</figure>
+    </div>
+  </section>
+  <section id="validacao" class="navy">
+    <div class="chapter" data-fade><span>08</span>Validação e escopo</div>
+    <h2>O que chegou à publicação</h2>
+    <div class="columns">
+      <div data-fade><h3>Homologação interna</h3><p>Os sete colaboradores da Amazon concluíram o cadastro, o login e o agendamento sem ajuda. A Amazon pediu que o cadastro destacasse os benefícios para assinantes Prime.</p></div>
+      <div data-fade><h3>A decisão de adiar o lembrete</h3><p>Para cumprir o prazo, priorizamos a reserva e o acesso ao ingresso. O aviso por WhatsApp ficou fora da entrega. A orientação de chegada está na confirmação e no ingresso.</p></div>
+    </div>
+  </section>
+  <section id="resultados">
+    <div class="chapter" data-fade><span>09</span>Resultados informados pela Amazon</div>
+    <h2>Mais pessoas, cadastro mais rápido</h2>
+    <div class="columns charts">
+      <div data-chart>
+        <h3 class="eyebrow">Cadastros no web app</h3>
+        <strong>+<span data-counter>34,6</span>%</strong>
+        <p>2025 <b>52 mil</b></p><div class="track" aria-hidden="true"><i style="--size:74.286%"></i></div>
+        <p>2026 <b>70 mil</b></p><div class="track" aria-hidden="true"><i style="--size:100%"></i></div>
+        <small>18 mil cadastros a mais. A Amazon aplicou a mesma regra de contagem no banco de dados das duas edições.</small>
+      </div>
+      <div data-chart>
+        <h3 class="eyebrow">Tempo para concluir o cadastro</h3>
+        <strong>3–5 min</strong>
+        <p>2025 <b>5–7 min</b></p><div class="track" aria-hidden="true"><i style="--size:100%;--lower:71.43%"></i></div>
+        <p>2026 <b>3–5 min</b></p><div class="track" aria-hidden="true"><i style="--size:71.43%;--lower:60%"></i></div>
+        <small>A Amazon usou os horários de início e conclusão do cadastro registrados no banco de dados.</small>
+      </div>
+    </div>
+    <p class="note" data-fade>No teste interno da Amazon, o cadastro levou de 2 a 3 minutos. Na CCXP 2026, levou de 3 a 5 minutos. A instabilidade do 5G dificultou o acesso e o cadastro de parte do público.</p>
+    <div class="data-group" data-fade>
+      <h3>Do cadastro ao agendamento</h3>
+      <table aria-label="Agendamento entre as pessoas cadastradas">
+        <thead><tr><th>Indicador</th><th>2025</th><th>2026</th><th>Variação</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cadastros sem agendamento</th><td>3,3%</td><td>2,8%</td><td>−0,5 p.p.</td></tr>
+          <tr><th scope="row">Pessoas sem agendamento (estimativa)</th><td>1.716</td><td>1.960</td><td>+244</td></tr>
+        </tbody>
+      </table>
+      <p class="note">A Amazon aplicou o mesmo critério nas duas edições. Com o aumento de 52 mil para 70 mil cadastros, a taxa caiu, mas o número estimado de pessoas sem agendamento subiu.</p>
+    </div>
+    <div class="data-group" data-fade>
+      <h3>Pesquisa pós-evento da Amazon</h3>
+      <p class="note">A pesquisa teve cerca de 150 respostas em 2025 e mais de 150 na prévia de 2026.</p>
+      <table aria-label="Resultados da pesquisa pós-evento">
+        <thead><tr><th>Indicador</th><th>2025</th><th>2026 (parcial)</th><th>Variação</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dificuldade no cadastro</th><td>17%</td><td>13%</td><td>−4 p.p.</td></tr>
+          <tr><th scope="row">Dificuldade no agendamento</th><td>6%</td><td>4,6%</td><td>−1,4 p.p.</td></tr>
+          <tr><th scope="row">Satisfação com o aplicativo</th><td>3,2/5</td><td>3,9/5</td><td>+0,7 ponto</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Na prévia de 2026, a dificuldade no cadastro caiu de 17% para 13% e a satisfação subiu 0,7 ponto. A comparação entre edições não permite isolar o efeito do redesign.</p>
+    </div>
+    <div class="data-group" data-fade><h3>Filas no estande</h3><p class="note">A Amazon relatou que as filas diminuíram de 2025 para 2026, sem informar o tamanho da redução.</p></div>
+  </section>
+  <section class="blue" id="futuro">
+    <div class="chapter" data-fade><span>10</span>Aprendizado e próxima edição</div>
+    <h2>Depois da reserva, como ajudar o visitante a voltar na hora certa?</h2>
+    <div class="columns">
+      <p data-fade>Aprendi a usar IA para encontrar padrões em relatórios sem perder o contexto de cada resposta. A conferência das fontes e as revisões com a Amazon orientaram o que priorizar.</p>
+      <p data-fade>Para 2027, eu testaria lembretes opcionais por WhatsApp e compararia a taxa de comparecimento de grupos com e sem aviso, em sessões equivalentes.</p>
+    </div>
+    <footer><span>Luis Fellipe de Souza &nbsp; / &nbsp; Product Designer Pleno</span><span>Amazon Prime &nbsp; × &nbsp; CCXP 2026</span></footer>
+  </section>
+</main>
+<nav class="outro" aria-label="Fim da apresentação"><a href="../index.html#ccxp-2026">← &nbsp; Voltar aos projetos</a><a href="https://www.figma.com/proto/pq72fvgBkWPQjuNjZAkB3F/CCXP-2026-_-WEBAPP?page-id=2123%3A45&amp;node-id=2123-46&amp;viewport=662%2C158%2C0.17&amp;t=et5xUoPFEg2YCRp7-1&amp;scaling=min-zoom&amp;content-scaling=fixed" target="_blank" rel="noopener noreferrer">Ver protótipo no Figma ↗</a><a href="#inicio">Início &nbsp; ↑</a></nav>
+<dialog id="viewer" aria-label="Visualização ampliada">
+  <header><span aria-live="polite"></span><button type="button" class="close" aria-label="Fechar imagem">×</button></header>
+  <div class="zoom-stage"></div>
+  <div class="viewer-controls"><button type="button" id="prev" aria-label="Tela anterior">←</button><span></span><button type="button" id="next" aria-label="Próxima tela">→</button></div>
+</dialog>
+</body>
+</html>
