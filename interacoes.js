@@ -116,7 +116,11 @@ addProject(feature, feature.getAttribute('aria-label').replace('Abrir estudo de 
   'Webapp', one('img',feature).src, 'Ver case')
 for (const article of all('#projetos article')) {
   const link = one('a',article)
-  if (stack.some(card => one('a',card).href === link.href)) continue
+  const existing = stack.find(card => one('a',card).href === link.href)
+  if (existing) {
+    one('img',existing).src = one('img',link).src
+    continue
+  }
   const title = one('h3,h4',article)
   const duration = link.textContent.match(/\d+:\d+/)
   const category = title.nextElementSibling.textContent
@@ -124,7 +128,11 @@ for (const article of all('#projetos article')) {
   addProject(link, title.textContent, duration ? category + ' · ' + duration[0] : category,
     one('img',link).src, action)
 }
-const prompts = stack.map(card => one('a',card).lastElementChild.cloneNode(true))
+const playPrompt = one('a',stack[0]).lastElementChild
+const prompts = stack.map(card => {
+  const anchor = one('a',card)
+  return anchor.hasAttribute('aria-haspopup') ? playPrompt : anchor.lastElementChild
+})
 // O toque vertical continua reservado à rolagem da página.
 function enableDrag(container, moveDrag, finishDrag) {
   let pointer = null
@@ -174,6 +182,28 @@ function enableDrag(container, moveDrag, finishDrag) {
     blockClick = false
   }, true)
 }
+
+// As duas janelas recortam a mesma sequência em escalas fixas.
+function deckWindow(name) {
+  const layer = document.createElement('div')
+  layer.className = 'deck-window ' + name
+  deck.append(layer)
+  return layer
+}
+const featured = deckWindow('featured')
+const compact = deckWindow('compact')
+compact.inert = true
+const smallCards = stack.map(card => {
+  featured.append(card)
+  const copy = document.createElement('div')
+  copy.className = card.className
+  const link = one('a',card).cloneNode(true)
+  link.removeAttribute('aria-haspopup')
+  link.lastElementChild.replaceWith(figma.cloneNode(true))
+  copy.append(link)
+  compact.append(copy)
+  return copy
+})
 
 const pagination = one('.project-dots', deck.parentElement)
 const dots = stack.map(() => pagination.appendChild(document.createElement('span')))
@@ -237,16 +267,19 @@ function drawDeck(value) {
   selectProject(Math.round(value))
   for (const [i, card] of stack.entries()) {
     let level = ((i - value) % stack.length + stack.length) % stack.length
-    if (level > stack.length - .5) level -= stack.length
-    card.hidden = level >= 2.5
-    if (card.hidden) continue
-    const depth = Math.min(2, Math.max(0, level))
-    const fade = Math.min(1, (level + .5) * 2, (2.5 - level) * 2)
-    const y = level < 0 ? level * 90 : depth * 100 + Math.max(0, level-2)*55
-    card.style.translate = '0 calc(' + y + '% + ' + depth * .15 + 'em)'
-    card.style.scale = 1 - depth * .095
-    card.style.opacity = fade * Math.pow(.5, depth)
-    card.style.zIndex = stack.length - Math.floor(level)
+    if (level > stack.length - 1) level -= stack.length
+    card.hidden = level >= 1
+    if (!card.hidden) card.style.translate = '0 ' + level * 100 + '%'
+
+    const copy = smallCards[i]
+    const depth = level - 1
+    copy.hidden = depth <= -1 || depth >= 1.5
+    if (copy.hidden) continue
+    const distance = Math.max(0, depth)
+    copy.style.translate = '0 calc(' + depth * 100 + '% + .1875em)'
+    copy.style.scale = .905 - distance * .095
+    copy.style.opacity = .5 * Math.pow(.5, distance) * Math.min(1, (1.5-depth)*2)
+    copy.style.zIndex = stack.length - Math.floor(depth)
   }
 }
 
