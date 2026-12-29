@@ -149,7 +149,7 @@ for (const trigger of all('a[aria-haspopup="dialog"]')) {
   const video = one('video',dialog)
   function close() {
     if (!dialog.open || dialog.hasAttribute('data-closing')) return
-    video.pause()
+    video?.pause()
     dialog.setAttribute('data-closing','')
     setTimeout(() => dialog.close(), reduced.matches ? 0 : 200)
   }
@@ -158,18 +158,146 @@ for (const trigger of all('a[aria-haspopup="dialog"]')) {
     event.preventDefault()
     const box = trigger.getBoundingClientRect()
     dialog.style.transformOrigin = `${box.left+box.width/2}px ${box.top+box.height/2}px`
+    for (const playing of all('video')) if (!playing.paused) playing.pause()
+    if (dialog === ccxp && !one('.case-panel', pages)) splitCaseArtwork()
     dialog.showModal()
-    one('.overflow-y-auto',dialog).scrollTop = 0
+    if (dialog === ccxp) {
+      one('.ccxp-content', ccxp).scrollTop = 0
+      setCaseLayout()
+    }
+    one('.overflow-y-auto',dialog).scrollTo(0, 0)
   }
   one('button[aria-label="Fechar"]',dialog).onclick = close
   dialog.onclick = event => { if (event.target === dialog) close() }
   dialog.oncancel = event => {event.preventDefault(); close()}
   dialog.onclose = () => {
     dialog.removeAttribute('data-closing')
-    reset(video)
+    if (video) reset(video)
     trigger.focus({preventScroll:true})
   }
 }
+
+// Coordenadas do layout original de 1600px. Os recortes usam a mesma imagem
+// de cada seção, preservando as fontes e o alinhamento do protótipo.
+const caseRegions = [
+  [[0, 520, 1010, 1600]],
+  [[0, 155], [175, 810, 1600], [380, 562, 1040, 1600],
+   [766, 505, 1600], [997, 400, 750, 1100, 1600]],
+  [[0, 275], [290, 790, 1600], [510, 535, 1030, 1600],
+   [853, 530, 1000, 1600], [1020, 1600]],
+  [[0, 665, 1100, 1600]],
+  [[0, 665, 1100, 1600]],
+  [[0, 665, 1100, 1600]],
+  [[0, 225], [244, 1600], [385, 444, 805, 1165, 1600]],
+  [[0, 447, 850, 1600]],
+  [[0, 260], [270, 790, 1600]],
+  [[0, 260], [280, 800, 1600], [750, 1600], [895, 1600], [1045, 1600],
+   [1180, 1600], [1320, 1600], [1465, 1600], [1600, 1600], [1790, 1600]],
+  [[0, 300], [315, 790, 1600], [540, 1600]]
+]
+
+function splitCaseArtwork() {
+  const images = all(':scope > img', pages)
+  images.forEach((image, index) => {
+    const panel = document.createElement('div')
+    panel.className = 'case-panel'
+    panel.style.aspectRatio = '1600 / ' + image.height
+    const rows = caseRegions[index]
+    rows.forEach(([top, ...edges], row) => {
+      const bottom = rows[row + 1]?.[0] ?? image.height
+      let left = 0
+      edges.forEach((right, column) => {
+        const part = document.createElement('div')
+        part.className = 'case-piece'
+        part.style.inset = top/image.height*100+'% '+(1600-right)/16+'% '+(image.height-bottom)/image.height*100+'% '+left/16+'%'
+        part.style.backgroundImage = 'url("' + image.getAttribute('src') + '")'
+        part.style.backgroundSize = 160000/(right-left)+'% '+image.height*100/(bottom-top)+'%'
+        part.style.backgroundPosition = (left ? left/(1600-right+left)*100 : 0)+'% '+(top ? top/(image.height-bottom+top)*100 : 0)+'%'
+        part.style.setProperty('--delay', column * 85 + 'ms')
+        panel.append(part)
+        left = right
+      })
+    })
+    image.replaceWith(panel)
+  })
+}
+
+const ccxp = one('.ccxp')
+const pages = one('#ccxp-paginas')
+const zoom = one('[aria-controls="ccxp-leitor"]')
+const reader = one('.overflow-y-auto', ccxp)
+const compact = matchMedia('(width < 64rem)')
+const progress = one('.case-progress')
+const story = one('.ccxp-text', ccxp)
+let caseFrame = 0
+let caseObserver
+
+function updateCase() {
+  caseFrame = 0
+  const offset = reader.scrollTop
+  const range = reader.scrollHeight - reader.clientHeight
+  progress.style.transform = 'scaleX(' + (range ? offset / range : 0) + ')'
+  const shift = reduced.matches ? 0 : Math.min(offset * .23, reader.clientWidth * .13)
+  ccxp.style.setProperty('--shift', shift + 'px')
+}
+
+function scheduleCase() {
+  if (ccxp.open && !caseFrame) caseFrame = requestAnimationFrame(updateCase)
+}
+
+function revealCase() {
+  caseObserver?.disconnect()
+  ccxp.classList.remove('animating')
+  if (reduced.matches || !ccxp.open || !('IntersectionObserver' in window)) return
+  const elements = all('.case-piece, .ccxp-text section > *, .case-heading', ccxp)
+  caseObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('arrived')
+      caseObserver.unobserve(entry.target)
+    }
+  }, {root:reader, rootMargin:'0px 0px -3% 0px'})
+  for (const el of elements) {
+    el.classList.remove('arrived')
+    caseObserver.observe(el)
+  }
+  ccxp.classList.add('animating')
+}
+
+function setCaseLayout() {
+  const mobile = compact.matches
+  story.classList.toggle('reading', mobile)
+  pages.hidden = mobile
+  reader.scrollTo(0,0)
+  revealCase()
+  scheduleCase()
+}
+
+zoom.onclick = () => {
+  const position = reader.scrollTop / reader.scrollHeight
+  const expanded = ccxp.classList.toggle('expanded')
+  zoom.setAttribute('aria-pressed', String(expanded))
+  zoom.textContent = expanded ? 'Restaurar' : 'Ampliar'
+  reader.scrollTop = position * reader.scrollHeight
+  scheduleCase()
+}
+reader.addEventListener('scroll',scheduleCase,{passive:true})
+compact.addEventListener('change',setCaseLayout)
+reduced.addEventListener('change', () => {
+  revealCase()
+  scheduleCase()
+})
+addEventListener('resize', scheduleCase)
+ccxp.addEventListener('close', () => {
+  caseObserver?.disconnect()
+  cancelAnimationFrame(caseFrame)
+  caseFrame = 0
+  ccxp.classList.remove('expanded')
+  zoom.setAttribute('aria-pressed', 'false')
+  zoom.textContent = 'Ampliar'
+  ccxp.classList.remove('animating')
+  ccxp.style.removeProperty('--shift')
+})
 
 const reel = one('#showreel video')
 const cover = reel.nextElementSibling
