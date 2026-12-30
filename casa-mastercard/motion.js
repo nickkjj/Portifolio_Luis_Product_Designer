@@ -114,22 +114,7 @@ function hide(dialog, after) {
   dialog.classList.add('leaving')
   setTimeout(finish, 170)
 }
-const film = select('#film')
-const video = select('video',film)
-const playFilm = select('#play-film')
-playFilm.addEventListener('click', event => {
-  if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  video.src = playFilm.href
-  show(film)
-  video.play().catch(() => { if (film.open) video.focus() })
-})
-film.addEventListener('close', () => {
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
-})
-for (const dialog of [viewer, menu, film]) {
+for (const dialog of [viewer, menu]) {
   select('.close', dialog).onclick = () => hide(dialog)
   dialog.addEventListener('cancel', event => {
     event.preventDefault()
