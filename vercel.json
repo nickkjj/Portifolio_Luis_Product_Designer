@@ -1,105 +1,67 @@
 {
-  "headers": [
+  "routes": [
     {
-      "source": "/",
-      "headers": [
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/casa-mastercard/",
-      "headers": [
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/ccxp-2026/",
-      "headers": [
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/index.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        },
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/casa-mastercard.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        },
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    },
-    {
-      "source": "/ccxp-2026.md",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/markdown; charset=utf-8"
-        },
-        {
-          "key": "Vary",
-          "value": "Accept"
-        }
-      ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "header",
           "key": "accept",
-          "value": "(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;(?!\\s*[qQ]\\s*=\\s*0(?:\\.0*)?\\s*(?:;|,|$))[^,;]*)*(?:,.*)?"
+          "value": "^(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;\\s*(?:[qQ]\\s*=\\s*(?:1(?:\\.0*)?|0\\.0*[1-9][0-9]*)\\s*|[^qQ,;\\s][^,;]*))*(?:,.*)?$"
         }
       ],
-      "destination": "/index.md"
+      "dest": "/index.md",
+      "headers": {
+        "Vary": "Accept",
+        "Content-Type": "text/markdown; charset=utf-8"
+      }
     },
     {
-      "source": "/casa-mastercard/",
+      "src": "^/casa-mastercard/$",
       "has": [
         {
           "type": "header",
           "key": "accept",
-          "value": "(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;(?!\\s*[qQ]\\s*=\\s*0(?:\\.0*)?\\s*(?:;|,|$))[^,;]*)*(?:,.*)?"
+          "value": "^(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;\\s*(?:[qQ]\\s*=\\s*(?:1(?:\\.0*)?|0\\.0*[1-9][0-9]*)\\s*|[^qQ,;\\s][^,;]*))*(?:,.*)?$"
         }
       ],
-      "destination": "/casa-mastercard.md"
+      "dest": "/casa-mastercard.md",
+      "headers": {
+        "Vary": "Accept",
+        "Content-Type": "text/markdown; charset=utf-8"
+      }
     },
     {
-      "source": "/ccxp-2026/",
+      "src": "^/ccxp-2026/$",
       "has": [
         {
           "type": "header",
           "key": "accept",
-          "value": "(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;(?!\\s*[qQ]\\s*=\\s*0(?:\\.0*)?\\s*(?:;|,|$))[^,;]*)*(?:,.*)?"
+          "value": "^(?:[^,]*,)*\\s*[tT][eE][xX][tT]/[mM][aA][rR][kK][dD][oO][wW][nN]\\s*(?:;\\s*(?:[qQ]\\s*=\\s*(?:1(?:\\.0*)?|0\\.0*[1-9][0-9]*)\\s*|[^qQ,;\\s][^,;]*))*(?:,.*)?$"
         }
       ],
-      "destination": "/ccxp-2026.md"
+      "dest": "/ccxp-2026.md",
+      "headers": {
+        "Vary": "Accept",
+        "Content-Type": "text/markdown; charset=utf-8"
+      }
+    },
+    {
+      "src": "^/(?:casa-mastercard/|ccxp-2026/)?$",
+      "headers": {
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(?:index|casa-mastercard|ccxp-2026)\\.md$",
+      "headers": {
+        "Vary": "Accept",
+        "Content-Type": "text/markdown; charset=utf-8"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }
