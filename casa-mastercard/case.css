@@ -153,7 +153,7 @@ tbody td:last-child {font-weight:600;color:var(--ink);white-space:nowrap}
 #futuro h2 {max-width:21em}
 footer,.outro {display:flex;justify-content:space-between;gap:1em}
 footer {border-top:1px solid #ffffff45;padding-top:2.3em;margin-top:3.4em}
-.outro {background:#111110;padding-block:2em}
+.outro {flex-wrap:wrap;background:#111110;padding-block:2em}
 .outro a:hover {color:var(--ink)}
 /* Navegação flutuante e ampliação */
 .progress {height:3px;position:fixed;z-index:8;top:0;left:0;width:100%;background:#ff8000;transform-origin:left;transform:scaleX(0);pointer-events:none}

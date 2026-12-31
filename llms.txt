@@ -1,0 +1,18 @@
+# Luis Fellipe | Product Designer
+
+> Product Designer com 6 anos criando produtos digitais que equilibram estética, usabilidade e impacto real no negócio.
+
+## Sobre
+
+- [Luis Fellipe | Product Designer](https://fellipe-product-designer.vercel.app/index.md): Product Designer com 6 anos criando produtos digitais que equilibram estética, usabilidade e impacto real no negócio.
+
+## Projetos
+
+- [Casa Mastercard × McLaren · Luis Fellipe de Souza](https://fellipe-product-designer.vercel.app/casa-mastercard.md): Como redesenhei o cadastro da Casa Mastercard e reduzi o tempo médio em 33,3% nos testes internos. Estudo de caso de Luis Fellipe de Souza.
+- [Amazon Prime na CCXP 2026 · Luis Fellipe de Souza](https://fellipe-product-designer.vercel.app/ccxp-2026.md): O redesign do web app que ajudou visitantes da CCXP a descobrir e agendar as ativações da Amazon Prime. Um estudo de caso de Luis Fellipe de Souza.
+
+## Contato
+
+- [Contato](https://fellipe-product-designer.vercel.app/#contato)
+- [LinkedIn](https://www.linkedin.com/in/luis-fellipe-barbosa-de-souza-524169219/)
+- [Behance](https://www.behance.net/luisfellipedesouza)
